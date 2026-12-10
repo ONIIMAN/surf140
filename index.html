@@ -7,125 +7,322 @@
 <meta name="theme-color" content="#081421">
 <title>SURF 140</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 20px;
-  background: #081421;
-  color: white;
-  font-family: -apple-system, sans-serif;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:16px;
+ background:#081421;
+ color:white;
+ font-family:-apple-system,sans-serif;
 }
-main {
-  max-width: 800px;
-  margin: auto;
+main{max-width:800px;margin:auto}
+h1{
+ font-size:48px;
+ letter-spacing:4px;
+ margin:12px 0 0;
 }
-h1 {
-  font-size: 48px;
-  margin-bottom: 0;
-  letter-spacing: 4px;
+.subtitle{color:#54d9e8;font-size:18px}
+.card{
+ background:#13283b;
+ border-radius:18px;
+ padding:20px;
+ margin-top:12px;
+ min-width:0;
 }
-.subtitle {
-  color: #54d9e8;
-  font-size: 18px;
+.label{color:#9ab6cc;font-size:16px}
+.value{
+ font-size:clamp(26px,6vw,42px);
+ font-weight:bold;
+ margin-top:8px;
+ overflow-wrap:anywhere;
 }
-.card {
-  background: #13283b;
-  border-radius: 20px;
-  padding: 24px;
-  margin-top: 18px;
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
 }
-.label {
-  color: #9ab6cc;
-  font-size: 18px;
+.grid .card{margin-top:0}
+.status{
+ font-size:28px;
+ font-weight:bold;
+ color:#54d9e8;
 }
-.value {
-  font-size: 42px;
-  font-weight: bold;
-  margin-top: 8px;
+.info{
+ color:#9ab6cc;
+ font-size:14px;
+ line-height:1.7;
 }
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+button{
+ width:100%;
+ padding:18px;
+ margin-top:20px;
+ background:#54d9e8;
+ color:#081421;
+ border:none;
+ border-radius:14px;
+ font-size:20px;
+ font-weight:bold;
 }
-.status {
-  font-size: 32px;
-  font-weight: bold;
-  color: #54d9e8;
-}
-button {
-  width: 100%;
-  padding: 18px;
-  margin-top: 20px;
-  background: #54d9e8;
-  color: #081421;
-  border: none;
-  border-radius: 14px;
-  font-size: 20px;
-  font-weight: bold;
-}
-footer {
-  text-align: center;
-  color: #9ab6cc;
-  margin-top: 30px;
+button:disabled{opacity:.5}
+footer{
+ text-align:center;
+ color:#9ab6cc;
+ margin-top:25px;
+ line-height:1.6;
 }
 </style>
 </head>
 <body>
 <main>
+
 <h1>SURF 140</h1>
 <div class="subtitle">Right Tide. Right Wave.</div>
 
 <div class="card">
-  <div class="label">SURF POINT</div>
-  <h2>ニライビーチ</h2>
-  <div>ALIVILA POINT / YOMITAN</div>
+ <div class="label">SURF POINT</div>
+ <h2>ニライビーチ</h2>
+ <div>ALIVILA POINT / YOMITAN</div>
 </div>
 
 <div class="card">
-  <div class="label">SURF CONDITION</div>
-  <div class="status">データ未接続</div>
-  <p>海況データ連携準備中</p>
+ <div class="label">SURF CONDITION</div>
+ <div class="status" id="status">取得中...</div>
+ <p class="info" id="updated">接続準備中</p>
 </div>
 
 <div class="card">
-  <div class="label">現在の潮位</div>
-  <div class="value">-- cm</div>
+ <div class="label">潮位</div>
+ <div class="value">-- cm</div>
+ <p class="info">潮位データ連携準備中</p>
 </div>
+
+<h2>WIND</h2>
 
 <div class="grid">
-  <div class="card">
-    <div class="label">風向</div>
-    <div class="value">--</div>
-  </div>
-  <div class="card">
-    <div class="label">風速</div>
-    <div class="value">-- m/s</div>
-  </div>
-  <div class="card">
-    <div class="label">波向</div>
-    <div class="value">--</div>
-  </div>
-  <div class="card">
-    <div class="label">波高</div>
-    <div class="value">-- m</div>
-  </div>
-  <div class="card">
-    <div class="label">波の周期</div>
-    <div class="value">-- s</div>
-  </div>
-  <div class="card">
-    <div class="label">SURF SCORE</div>
-    <div class="value">--</div>
-  </div>
+ <div class="card">
+  <div class="label">風向</div>
+  <div class="value" id="windDir">--</div>
+ </div>
+ <div class="card">
+  <div class="label">風速</div>
+  <div class="value" id="windSpeed">--</div>
+ </div>
+ <div class="card">
+  <div class="label">最大瞬間風速</div>
+  <div class="value" id="gust">--</div>
+ </div>
+ <div class="card">
+  <div class="label">予測対象時刻</div>
+  <div class="value" id="windTime">--</div>
+ </div>
 </div>
 
-<button onclick="location.reload()">画面を更新</button>
+<h2>WAVE</h2>
+
+<div class="grid">
+ <div class="card">
+  <div class="label">波向</div>
+  <div class="value" id="waveDir">--</div>
+ </div>
+ <div class="card">
+  <div class="label">波高</div>
+  <div class="value" id="waveHeight">--</div>
+ </div>
+ <div class="card">
+  <div class="label">波の周期</div>
+  <div class="value" id="wavePeriod">--</div>
+ </div>
+ <div class="card">
+  <div class="label">予測対象時刻</div>
+  <div class="value" id="waveTime">--</div>
+ </div>
+</div>
+
+<div class="card">
+ <div class="label">SURF SCORE</div>
+ <div class="value">-- / 100</div>
+ <p class="info">自動判定機能は準備中</p>
+</div>
+
+<button id="refresh" onclick="loadData()">
+ 最新データを取得
+</button>
+
+<div class="card info">
+ データ提供：Open-Meteo<br>
+ 気象・海洋モデルによる予測値<br>
+ 風向・波向は来る方向を表示<br>
+ 波高は沖合の有義波高であり、
+ ビーチの砕波高とは異なります。<br>
+ 現地の安全確認を必ず行ってください。
+</div>
 
 <footer>
-  SURF 140<br>
-  Developed for ONIIMAN
+ SURF 140 Ver.0.2<br>
+ Developed for ONIIMAN
 </footer>
+
 </main>
+
+<script>
+
+const LAT = 26.415;
+const LON = 127.711;
+
+const directions = [
+ "北","北北東","北東","東北東",
+ "東","東南東","南東","南南東",
+ "南","南南西","南西","西南西",
+ "西","西北西","北西","北北西"
+];
+
+function direction(deg){
+ if(!Number.isFinite(deg)) return "--";
+ const n = ((deg % 360) + 360) % 360;
+ return directions[Math.round(n / 22.5) % 16];
+}
+
+function number(v,unit){
+ if(!Number.isFinite(v)) return "-- " + unit;
+ return v.toFixed(1) + " " + unit;
+}
+
+function show(id,value){
+ document.getElementById(id).textContent=value;
+}
+
+function timeLabel(t){
+ return typeof t==="string"
+ ? t.slice(11,16)
+ : "--";
+}
+
+async function getJSON(url){
+ const response=await fetch(url,{
+  cache:"no-store"
+ });
+ if(!response.ok){
+  throw new Error("HTTP "+response.status);
+ }
+ return await response.json();
+}
+
+function jstNow(){
+ return new Date().toLocaleString("ja-JP",{
+  timeZone:"Asia/Tokyo"
+ });
+}
+
+async function loadWind(){
+
+ const url=
+ "https://api.open-meteo.com/v1/forecast"+
+ "?latitude="+LAT+
+ "&longitude="+LON+
+ "&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m"+
+ "&wind_speed_unit=ms"+
+ "&timezone=Asia%2FTokyo";
+
+ const data=await getJSON(url);
+ const w=data.current;
+
+ if(!w) throw new Error("風データなし");
+
+ show("windDir",direction(w.wind_direction_10m));
+ show("windSpeed",number(w.wind_speed_10m,"m/s"));
+ show("gust",number(w.wind_gusts_10m,"m/s"));
+ show("windTime",timeLabel(w.time));
+
+ if(![
+  w.wind_direction_10m,
+  w.wind_speed_10m,
+  w.wind_gusts_10m
+ ].every(Number.isFinite)){
+  throw new Error("風データ欠損");
+ }
+}
+
+async function loadWave(){
+
+ const url=
+ "https://marine-api.open-meteo.com/v1/marine"+
+ "?latitude="+LAT+
+ "&longitude="+LON+
+ "&current=wave_height,wave_direction,wave_period"+
+ "&timezone=Asia%2FTokyo";
+
+ const data=await getJSON(url);
+ const w=data.current;
+
+ if(!w) throw new Error("波データなし");
+
+ show("waveDir",direction(w.wave_direction));
+ show("waveHeight",number(w.wave_height,"m"));
+ show("wavePeriod",number(w.wave_period,"s"));
+ show("waveTime",timeLabel(w.time));
+
+ if(![
+  w.wave_direction,
+  w.wave_height,
+  w.wave_period
+ ].every(Number.isFinite)){
+  throw new Error("波データ欠損");
+ }
+}
+
+async function loadData(){
+
+ const button=document.getElementById("refresh");
+
+ if(button.disabled) return;
+ button.disabled=true;
+
+ show("status","データ取得中...");
+
+ [
+  "windDir","windSpeed","gust","windTime",
+  "waveDir","waveHeight","wavePeriod","waveTime"
+ ].forEach(id=>show(id,"--"));
+
+ try{
+
+ const results=await Promise.allSettled([
+  loadWind(),
+  loadWave()
+ ]);
+
+ const windOK=results[0].status==="fulfilled";
+ const waveOK=results[1].status==="fulfilled";
+
+ if(windOK && waveOK){
+  show("status","海況予測取得完了");
+ }else if(windOK || waveOK){
+  show("status","一部データ取得失敗");
+ }else{
+  show("status","データ取得失敗");
+ }
+
+ show("updated",
+  "取得処理時刻（JST）："+jstNow()+
+  " ／ 風："+(windOK?"OK":"NG")+
+  " ／ 波："+(waveOK?"OK":"NG")
+ );
+
+ }catch(error){
+
+ show("status","通信エラー");
+ show("updated","再取得してください");
+
+ }finally{
+ button.disabled=false;
+ }
+
+}
+
+loadData();
+
+setInterval(loadData,600000);
+
+</script>
 </body>
 </html>
